@@ -104,66 +104,65 @@ export class Character {
         if (secStatNames[i] == 'Attack Power') {
           if (charClass == 'Warrior') {
             secStatPrimeStat = 'Strength'
-            secStatPrimeStatMod = primeStats['Strength'] * 0.1
           } else if (charClass == 'Wizard') {
             secStatPrimeStat = 'Intellect'
-            secStatPrimeStatMod = primeStats['Intellect'] * 0.1
           } else if (charClass == 'Cleric') {
             secStatPrimeStat = 'Intellect'
-            secStatPrimeStatMod = primeStats['Intellect'] * 0.1
           } else if (charClass == 'Rogue') {
             secStatPrimeStat = 'Agility'
-            secStatPrimeStatMod = primeStats['Agility'] * 0.1
           } else {
             secStatPrimeStat = 'Strength'
           }
-          secStatLuckMod = primeStats['Luck'] * 0.05
+          secStatPrimeStatMod = 0.1
+          secStatLuckMod = 0.05
         } else if (secStatNames[i] == 'Hit Chance') {
           secStatPrimeStat = 'Strength'
-          secStatPrimeStatMod = primeStats['Strength'] * 0.1
-          secStatLuckMod = primeStats['Luck'] * 0.05
+          secStatPrimeStatMod = 0.1
+          secStatLuckMod = 0.05
         } else if (secStatNames[i] == 'Crit Chance') {
           secStatPrimeStat = 'Agility'
-          secStatPrimeStatMod = primeStats['Agility'] * 0.1
-          secStatLuckMod = primeStats['Luck'] * 0.05
+          secStatPrimeStatMod = 0.1
+          secStatLuckMod = 0.05
         } else if (secStatNames[i] == 'Dodge') {
           secStatPrimeStat = 'Agility'
-          secStatPrimeStatMod = primeStats['Agility'] * 0.1
-          secStatLuckMod = primeStats['Luck'] * 0.05
+          secStatPrimeStatMod = 0.1
+          secStatLuckMod = 0.05
         } else if (secStatNames[i] == 'Speed') {
           secStatPrimeStat = 'Agility'
-          secStatPrimeStatMod = primeStats['Agility'] * 0.1
-          secStatLuckMod = primeStats['Luck'] * 0.05
+          secStatPrimeStatMod = 0.1
+          secStatLuckMod = 0.05
         } else if (secStatNames[i] == 'Health') {
           secStatPrimeStat = 'Stamina'
-          secStatPrimeStatMod = primeStats['Stamina'] * 5
+          secStatPrimeStatMod = 5
           secStatLuckMod = 0
         } else if (secStatNames[i] == 'Defense') {
           secStatPrimeStat = 'Stamina'
-          secStatPrimeStatMod = primeStats['Stamina'] * 0.5
+          secStatPrimeStatMod = 0.5
           secStatLuckMod = 0
         } else if (secStatNames[i] == 'Spell Power') {
           secStatPrimeStat = 'Intellect'
-          secStatPrimeStatMod = primeStats['Intellect'] * 0.1
-          secStatLuckMod = primeStats['Luck'] * 0.05
+          secStatPrimeStatMod = 0.1
+          secStatLuckMod = 0.05
         } else if (secStatNames[i] == 'Spell Hit') {
           secStatPrimeStat = 'Intellect'
-          secStatPrimeStatMod = primeStats['Intellect'] * 0.1
-          secStatLuckMod = primeStats['Luck'] * 0.05
+          secStatPrimeStatMod = 0.1
+          secStatLuckMod = 0.05
         } else if (secStatNames[i] == 'Spell Resist') {
           secStatPrimeStat = 'Charisma'
-          secStatPrimeStatMod = primeStats['Charisma'] * 0.1
-          secStatLuckMod = primeStats['Luck'] * 0.05
+          secStatPrimeStatMod = 0.1
+          secStatLuckMod = 0.05
         } else if (secStatNames[i] == 'Speech') {
           secStatPrimeStat = 'Charisma'
-          secStatPrimeStatMod = primeStats['Charisma'] * 0.1
-          secStatLuckMod = primeStats['Luck'] * 0.05
+          secStatPrimeStatMod = 0.1
+          secStatLuckMod = 0.05
         } else {
           secStatPrimeStat = 'Strength'
           secStatPrimeStatMod = 0.01
-          secStatLuckMod = primeStats['Luck'] * 0.01
+          secStatLuckMod = 0.01
         }
-        secStatValue = secStatPrimeStatMod + secStatLuckMod
+        secStatValue =
+          (primeStats[secStatPrimeStat] as number) * secStatPrimeStatMod +
+          (primeStats['Luck'] as number) * secStatLuckMod
         const secStat: SecStat = {
           name: secStatNames[i] as string,
           primeStat: secStatPrimeStat,
@@ -179,6 +178,34 @@ export class Character {
     console.log(JSON.stringify(secStats, null, 2))
     return secStats
   }
+  leveledUp(charLevel: number): void {
+    const statNames: string[] = ['Strength', 'Agility', 'Stamina', 'Intellect', 'Charisma', 'Luck']
+    if (charLevel % 5 == 0) {
+      const randomPrimeStat = Math.floor(Math.random() * statNames.length)
+      this.updatePrimeStat(statNames[randomPrimeStat] as string, 1)
+      console.log('You got a point in ' + statNames[randomPrimeStat])
+    } else {
+      const randomSecStatPerc = Math.floor(Math.random() * 100)
+      let randomSecStatMod: number
+      if (randomSecStatPerc < 66) {
+        randomSecStatMod = 0.05
+      } else if (randomSecStatPerc < 96) {
+        randomSecStatMod = 0.1
+      } else {
+        randomSecStatMod = 0.15
+      }
+      const randomSecStat = Math.floor(Math.random() * this.secStats.length)
+      this.updateSecStat(this.secStats[randomSecStat]?.name as string, randomSecStatMod)
+      console.log(
+        'You got a ' +
+          randomSecStatMod +
+          ' increase to ' +
+          this.secStats[randomSecStat]?.name +
+          '.',
+      )
+    }
+    console.log(JSON.stringify(this.secStats, null, 2))
+  }
   levelUpDelay = (ms: number): Promise<void> => {
     return new Promise((resolve) => setTimeout(resolve, ms))
   }
@@ -186,22 +213,80 @@ export class Character {
     let expDiff: number
     while (expGained > 0) {
       expDiff = (this.charExp[1] as number) - (this.charExp[0] as number)
-      console.log('Exp Gained is ' + expGained)
-      console.log('Exp Diff is ' + expDiff)
+      //console.log('Exp Gained is ' + expGained)
+      //console.log('Exp Diff is ' + expDiff)
       if (expGained >= expDiff) {
         ;(this.charExp[0] as number) += expDiff
         expGained -= expDiff
         await this.levelUpDelay(1500)
         this.charLevel++
         console.log('You Leveled up')
+        this.leveledUp(this.charLevel)
         this.charExp[0] = 0
         this.charExp[1] = Math.round((this.charExp[1] as number) * 1.3)
         await this.levelUpDelay(750)
       } else {
         ;(this.charExp[0] as number) += expGained
         expGained = 0
-        console.log("You Didn't Level")
+        //console.log("You Didn't Level")
       }
+    }
+  }
+  updateSecStat(secStatName: string, secStatMod: number = 0, secStatTempMod: number = 0): void {
+    if (this.charStats) {
+      if (this.secStats) {
+        const secStat: SecStat = this.secStats.find((item) => item.name === secStatName) as SecStat
+        if (secStat) {
+          const luckModValue = (this.charStats['Luck'] as number) * secStat.luckMod
+          secStat.modifier += secStatMod
+          secStat.tempMod += secStatTempMod
+          secStat.value =
+            (this.charStats[secStat.primeStat] as number) * secStat.primeStatMod +
+            secStat.modifier +
+            secStat.tempMod +
+            luckModValue
+          //this.secStats = this.secStats.map((secStat0) => secStat0.name === secStatName ? { ...secStat0, modifier: secStatMod, tempMod: secStatTempMod, value: secStat.value} : secStat0)
+        }
+      }
+    }
+    // for (let i = 0; i < this.secStats.length; i++) {
+    //   if (this.secStats[i]) {
+    //     if (this.secStats[i]?.name == secStatName) {
+    //       const secStat: SecStat = this.secStats[i] as SecStat
+    //       secStat.modifier = secStatMod
+    //       secStat.tempMod = secStatTempMod
+    //       //this.secStats[i].modifier = secStatMod
+    //     }
+    //   }
+    // }
+  }
+  updateSecStats(): void {
+    if (this.secStats) {
+      for (let i = 0; i < this.secStats.length; i++) {
+        if (this.secStats[i]) {
+          const secStat = this.secStats[i] as SecStat
+          const secStatName = secStat.name
+          //const secStatPrimeStat = secStat.primeStat
+          //const secStatLuckMod = secStat.luckMod
+          const secStatMod = secStat.modifier
+          const secStatTempMod = secStat.tempMod
+          //let secStatValue: number
+          this.updateSecStat(secStatName, secStatMod, secStatTempMod)
+          // if (this.charStats[secStatPrimeStat]) {
+          //   if (secStat.primeStat) {
+          //     if (secStatName == 'Attack Power') {
+          //       secStatValue = this.charStats[secStatPrimeStat] * 0.1
+          //     }
+          //   }
+          // }
+        }
+      }
+    }
+  }
+  updatePrimeStat(statName: string, statValue: number): void {
+    if (this.charStats[statName] != null) {
+      this.charStats[statName] += statValue
+      this.updateSecStats()
     }
   }
 }
